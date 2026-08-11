@@ -1,0 +1,32 @@
+{
+  "description": "PaperRAG demo corpus retrieval gold set. Expand this file whenever papers or research questions change.",
+  "top_k": 8,
+  "minimum_hit_rate": 0.8,
+  "cases": [
+    {
+      "id": "graph-ood-benchmark",
+      "query": "Which paper introduces a graph out-of-distribution benchmark with covariate and concept shifts?",
+      "expected_filenames": ["2022_NeurIPS_GOOD_graph_ood_benchmark.pdf"]
+    },
+    {
+      "id": "drug-ood",
+      "query": "Which work proposes an OOD dataset curator and benchmark for AI-aided drug discovery?",
+      "expected_filenames": ["2022_NeurIPS_DrugOOD_benchmark.pdf"]
+    },
+    {
+      "id": "molecular-contrastive",
+      "query": "molecular representation learning with graph neural network contrastive learning",
+      "expected_filenames": ["2021_NMI_MolCLR_molecular_contrastive_learning.pdf"]
+    },
+    {
+      "id": "masked-graph-autoencoder",
+      "query": "self-supervised masked graph autoencoder GraphMAE",
+      "expected_filenames": ["2022_KDD_GraphMAE_masked_graph_autoencoder.pdf"]
+    },
+    {
+      "id": "causal-invariant-graphs",
+      "query": "causally invariant graph representations for out-of-distribution generalization",
+      "expected_filenames": ["2022_NeurIPS_CIGA_causal_invariant_graphs.pdf"]
+    }
+  ]
+}

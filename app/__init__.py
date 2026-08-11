@@ -1,0 +1,1 @@
+"""Local literature RAG demo."""

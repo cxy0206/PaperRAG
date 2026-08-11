@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PaperRAG 设置</title>
+  <style>
+    :root{color-scheme:light;--ink:#17202a;--muted:#637083;--line:#dce3ea;--brand:#176b5b;--soft:#edf8f4;--danger:#b42318}
+    *{box-sizing:border-box}body{margin:0;background:#f5f7f9;color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+    main{max-width:780px;margin:7vh auto;padding:0 20px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:32px;box-shadow:0 18px 55px rgba(20,35,50,.08)}
+    h1{margin:0 0 8px;font-size:30px}.lead{color:var(--muted);margin:0 0 28px}.grid{display:grid;gap:18px}
+    label{font-weight:650}.hint{display:block;color:var(--muted);font-size:13px;margin-top:5px}input[type=text],input[type=password],textarea{width:100%;margin-top:7px;padding:12px 13px;border:1px solid #bfc9d4;border-radius:10px;font:inherit}textarea{min-height:112px;resize:vertical}
+    .check{display:flex;gap:9px;align-items:flex-start;font-weight:400}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}button,a.button{border:0;border-radius:10px;padding:11px 18px;font:600 15px inherit;cursor:pointer;text-decoration:none}
+    button.primary{background:var(--brand);color:white}button.secondary,a.button{background:#eef2f5;color:var(--ink)}button.danger{background:#fff0ee;color:var(--danger)}button:disabled{opacity:.55;cursor:not-allowed}
+    #status,.commands,.zotero-box{margin-top:24px;padding:16px;border-radius:12px;background:var(--soft)}#status{display:none}.commands h2,.zotero-box h2{font-size:16px;margin:0 0 8px}.commands p{margin:5px 0}.bar{height:9px;background:#d7e8e3;border-radius:99px;overflow:hidden;margin:10px 0}.fill{height:100%;background:var(--brand);width:0;transition:width .25s}.error{color:var(--danger)}code{background:#edf1f4;padding:2px 5px;border-radius:5px}.zotero-row{display:flex;gap:8px;align-items:flex-end}.zotero-row label{flex:1}.zotero-libraries{display:grid;gap:8px;margin-top:12px}.zotero-library{display:flex;gap:9px;align-items:flex-start;padding:9px;background:#fff;border:1px solid #d9e6e1;border-radius:9px;font-weight:400}.zotero-library strong{display:block}.zotero-library span{color:var(--muted);font-size:12px}
+  </style>
+</head>
+<body><main><section class="card">
+  <h1>PaperRAG <small style="font-size:13px;color:var(--brand)">0.9 Zotero</small></h1>
+  <p class="lead">命名论文库并连接任意 OpenAI-compatible 模型 API。论文全文和索引保留在本机，仅把每次检索到的证据片段发送给模型。</p>
+  <form id="form" class="grid">
+    <label>论文库（可填写多个）
+      <textarea id="paperDir" placeholder="每行格式：论文库名称 | 文件夹路径&#10;环境强化学习 | D:\Papers\RL&#10;分子 OOD | D:\Papers\Molecular-OOD"></textarea>
+      <span class="hint">每行一个“名称 | 路径”；名称省略时使用文件夹名。Chatbox 会为全部论文库和每个独立库分别提供模型选项。</span>
+    </label>
+    <section class="zotero-box">
+      <h2>从本机 Zotero 导入</h2>
+      <div class="zotero-row"><label>Zotero 数据目录<input id="zoteroDir" type="text" placeholder="自动检测，例如 C:\Users\你的用户名\Zotero"></label><button id="detectZotero" class="secondary" type="button">检测 Zotero</button></div>
+      <span class="hint">只读访问 zotero.sqlite；支持个人库和共享群组库。只索引已经下载到本机的 PDF，云端未下载附件会列出但跳过。</span>
+      <div id="zoteroLibraries" class="zotero-libraries"><span class="hint">点击“检测 Zotero”查看可用论文库。</span></div>
+      <div id="zoteroError" class="error"></div>
+    </section>
+    <label>模型服务名称
+      <input id="apiProvider" type="text" required value="DeepSeek" placeholder="例如 DeepSeek、OpenAI、校内模型服务">
+    </label>
+    <label>API Base URL
+      <input id="apiBaseUrl" type="text" required value="https://api.deepseek.com" placeholder="OpenAI-compatible API 地址">
+    </label>
+    <label>上游模型 ID
+      <input id="apiModel" type="text" required value="deepseek-v4-flash" placeholder="例如 deepseek-chat 或服务商提供的模型 ID">
+    </label>
+    <label>模型 API Key
+      <input id="apiKey" type="password" autocomplete="off" placeholder="已配置时可留空；新配置请输入 sk-…">
+      <span class="hint">留空会继续使用当前已加密保存的密钥；使用 Windows DPAPI 按当前账户保存，不写入项目文件。</span>
+    </label>
+    <label class="check"><input id="installChatbox" type="checkbox" checked> 自动安装/更新并打开 Chatbox，导入“本地论文 RAG”提供方</label>
+    <label>Chatbox 安装目录（可选）
+      <input id="chatboxDir" type="text" placeholder="例如 D:\Apps\Chatbox；留空则使用 Chatbox 默认目录">
+      <span class="hint">该目录会通过 winget 的 <code>--location</code> 传递；部分 Chatbox 安装器版本可能忽略自定义目录。</span>
+    </label>
+    <label class="check"><input id="openFolder" type="checkbox" checked> 索引完成后打开论文文件夹</label>
+    <div class="actions"><button id="submit" class="primary" type="submit">验证并建立索引</button><a class="button" href="/workbench">打开论文工作台</a><button id="openApps" class="secondary" type="button" hidden>打开 Chatbox 和论文目录</button><button id="shutdown" class="danger" type="button">关闭 PaperRAG 服务</button></div>
+  </form>
+  <div class="commands"><h2>Chatbox 精确论文命令</h2><p><code>#列出论文</code>：列出当前模型范围内的论文。</p><p><code>#论文 "文件名或标题" 你的问题</code>：只检索这一篇论文。</p><p><code>#对比 "论文A" | "论文B"</code> 后换行输入问题：只在指定论文间比较。名称有歧义时系统会列出候选项，不会自行猜测。</p></div>
+  <div id="status"><strong id="stage">准备中</strong><div class="bar"><div id="fill" class="fill"></div></div><div id="message"></div><div id="paths" class="hint"></div><div id="error" class="error"></div></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id), form=$('form'), statusBox=$('status'),esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let polling=false,zoteroLoaded=false,savedZoteroIds=[];
+function renderZotero(data){$('zoteroDir').value=data.data_dir||$('zoteroDir').value;const items=data.libraries||[];$('zoteroLibraries').innerHTML=items.length?items.map(item=>`<label class="zotero-library"><input type="checkbox" name="zoteroLibrary" value="${item.library_id}" ${savedZoteroIds.includes(String(item.library_id))?'checked':''}><div><strong>${esc(item.name)}</strong><span>${item.kind==='group'?'共享群组库':'个人库'} · 本机 PDF ${item.local_pdfs} 篇 · 未下载 ${item.missing_pdfs} 篇</span></div></label>`).join(''):'<span class="hint">没有发现 Zotero 论文库。</span>';zoteroLoaded=true;}
+async function detectZotero(){savedZoteroIds=[...document.querySelectorAll('[name=zoteroLibrary]:checked')].map(x=>x.value).concat(savedZoteroIds);$('zoteroError').textContent='';const query=$('zoteroDir').value.trim()?`?data_dir=${encodeURIComponent($('zoteroDir').value.trim())}`:'';const r=await fetch('/api/zotero/discover'+query);const data=await r.json();if(!r.ok){$('zoteroError').textContent=data.detail||'无法读取 Zotero';return}renderZotero(data);}
+async function state(){const r=await fetch('/api/setup/state'),s=await r.json();const folderLibraries=(s.libraries||[]).filter(x=>(x.source_type||'folder')!=='zotero');const zoteroLibraries=(s.libraries||[]).filter(x=>x.source_type==='zotero');savedZoteroIds=zoteroLibraries.map(x=>String(x.external_id));$('paperDir').value=$('paperDir').value||folderLibraries.map(x=>`${x.name} | ${x.path}`).join('\n');$('zoteroDir').value=$('zoteroDir').value||(zoteroLibraries[0]?.path||'');if(!zoteroLoaded)detectZotero();$('apiProvider').value=s.api_provider||$('apiProvider').value;$('apiBaseUrl').value=s.api_base_url||$('apiBaseUrl').value;$('apiModel').value=s.api_model||$('apiModel').value;$('chatboxDir').value=$('chatboxDir').value||s.chatbox_install_dir||'';statusBox.style.display='block';$('stage').textContent=s.stage==='ready'?'已就绪':'配置与索引';$('message').textContent=(s.migration_required?`需要迁移：${s.migration_reason}。点击“验证并建立索引”后执行；原索引会继续保留到迁移开始。\n`:'')+(s.message||'');$('paths').textContent=`论文库：${s.library_count||0} 个 · 已索引 PDF：${s.paper_count||0} 篇 · 索引格式：${s.index_schema_version||'旧版'} → ${s.current_index_schema_version} · 上游模型：${s.api_provider||'-'} / ${s.api_model||'-'} · 索引：${s.index_dir||'-'} · 配置：${s.config_dir||'-'}`;$('error').textContent=s.error||'';let p=s.total?Math.round(100*s.current/s.total):0;$('fill').style.width=p+'%';$('openApps').hidden=s.stage!=='ready';$('submit').disabled=['queued','extracting','embedding'].includes(s.stage);if(['queued','extracting','embedding'].includes(s.stage)){polling=true;setTimeout(state,900)}else polling=false;}
+form.addEventListener('submit',async e=>{e.preventDefault();$('submit').disabled=true;$('error').textContent='';const libraries=$('paperDir').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{const i=line.indexOf('|');return i<0?{name:'',path:line}:{name:line.slice(0,i).trim(),path:line.slice(i+1).trim()}});const body={libraries,zotero_data_dir:$('zoteroDir').value,zotero_library_ids:[...document.querySelectorAll('[name=zoteroLibrary]:checked')].map(x=>Number(x.value)),api_provider:$('apiProvider').value,api_base_url:$('apiBaseUrl').value,api_model:$('apiModel').value,api_key:$('apiKey').value,install_chatbox:$('installChatbox').checked,chatbox_install_dir:$('chatboxDir').value,open_paper_folder:$('openFolder').checked};const r=await fetch('/api/setup/configure',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await r.json();if(!r.ok){$('error').textContent=data.detail||'配置失败';$('submit').disabled=false;statusBox.style.display='block';return}$('apiKey').value='';state()});
+$('detectZotero').addEventListener('click',detectZotero);
+$('openApps').addEventListener('click',async()=>{await fetch('/api/setup/open',{method:'POST'})});state();
+$('shutdown').addEventListener('click',async()=>{if(!confirm('确定关闭 PaperRAG 本地服务器吗？关闭后 Chatbox 将无法进行论文问答，重新启动 PaperRAG 即可恢复。'))return;const r=await fetch('/api/setup/shutdown',{method:'POST'});const data=await r.json();if(!r.ok){$('error').textContent=data.detail||'关闭失败';return}$('stage').textContent='服务器已关闭';$('message').textContent='现在可以关闭此页面。需要继续问答时，从桌面或开始菜单重新启动 PaperRAG。';$('shutdown').disabled=true;});
+</script></body></html>

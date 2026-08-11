@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paper RAG Literature"
+  short_description: "Grounded local-paper answers with page citations"
+  default_prompt: "Use $paper-rag-literature to answer my question from the indexed local papers with page-level citations."

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PaperRAG 文献工作台</title>
+  <link rel="stylesheet" href="/static/vendor/pdfjs/pdf_viewer.css?v=0.9.0">
+  <link rel="stylesheet" href="/static/workbench.css?v=0.9.0">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><span class="mark">P</span>PaperRAG</div><span class="tag">0.9 Zotero</span>
+    <div class="spacer"></div><div class="status"><span id="statusDot" class="dot"></span><span id="statusText">正在连接</span></div>
+    <a id="chatboxLink" class="head-link" href="#">Chatbox</a><a class="head-link" href="/setup">设置</a>
+  </header>
+  <main class="workspace">
+    <aside id="libraryPane" class="pane sidebar mobile-active">
+      <div class="pane-head"><strong>论文库</strong><button id="toggleSidebar" class="icon-btn" title="缩略论文库">‹</button></div>
+      <div class="search"><input id="paperSearch" type="search" placeholder="搜索文件名、标题、作者或 DOI"></div>
+      <div id="paperTree" class="tree"><div class="quiet">正在读取索引…</div></div>
+      <div class="scope-panel">
+        <div class="scope-label">问答范围</div><div id="scopeValue" class="scope-value">全部已索引论文</div>
+        <div class="scope-actions"><button id="clearSelection" class="small-btn">全库检索</button><button id="selectVisible" class="small-btn">勾选当前列表</button></div>
+      </div>
+    </aside>
+    <section id="readerPane" class="pane reader">
+      <div class="reader-bar"><div id="readerTitle" class="reader-title">论文阅读器</div><div class="reader-tools">
+        <button id="prevPage" class="small-btn" aria-label="上一页">←</button><input id="pageInput" class="page-input" type="number" min="1" value="1"><span id="pageTotal" class="quiet">/ 0</span><button id="nextPage" class="small-btn" aria-label="下一页">→</button>
+        <button id="translateSelection" class="small-btn" title="翻译选中文字">翻译</button><button id="openNotes" class="small-btn">批注</button><button id="openZotero" class="small-btn hidden" title="在 Zotero 中定位">Zotero</button><button id="openExternal" class="small-btn" title="在新窗口打开">↗</button>
+      </div></div>
+      <div id="readerBody" class="reader-body"><div class="empty-reader"><div><div class="empty-icon"></div><strong>从左侧打开一篇论文</strong><div>来源链接只打开论文，不强制跳到可能不准确的页码。</div></div></div></div>
+      <div id="selectionBar" class="selection-bar hidden"><span id="selectionPreview"></span><button id="selectionTranslate">翻译</button><button id="selectionAnnotate">批注</button></div>
+    </section>
+    <section id="chatPane" class="pane chat">
+      <div class="chat-bar"><strong>基于文献问答</strong><span id="chatScope" class="chat-scope">全部论文</span></div>
+      <div id="messages" class="messages"><div id="welcome" class="welcome"><h2>边读，边问，边核对。</h2><p>勾选任意数量的论文即可严格限定检索范围；不勾选时检索全部论文库。</p><div class="prompts"><button class="prompt">概括当前论文的研究问题、方法和主要结论</button><button class="prompt">这些论文有哪些关键假设和局限性？</button><button class="prompt">比较已选论文的实验设置与评价指标</button></div></div></div>
+      <div class="composer"><div id="scopeChips" class="scope-chips"><span class="scope-chip all">范围：全部论文</span></div><div class="compose-box"><textarea id="question" placeholder="询问论文内容…（Ctrl + Enter 发送）"></textarea><div class="compose-foot"><span class="tip">先检索本地论文，再调用你配置的模型 API</span><button id="send" class="send">发送</button></div></div></div>
+    </section>
+  </main>
+  <nav class="mobile-tabs"><button data-pane="libraryPane" class="active">论文库</button><button data-pane="readerPane">阅读</button><button data-pane="chatPane">问答</button></nav>
+</div>
+<dialog id="toolDialog"><form method="dialog"><button class="dialog-close">×</button><h3 id="dialogTitle">工具</h3><div id="dialogBody"></div></form></dialog>
+<script type="module" src="/static/workbench.js?v=0.9.0"></script>
+</body>
+</html>
